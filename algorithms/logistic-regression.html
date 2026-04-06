@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Learn Logistic Regression visually. See sigmoid functions, decision boundaries, and probability curves in action.">
+  <title>Logistic Regression — ML Visualizer</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="algo-page">
+
+  <nav class="navbar">
+    <a href="../index.html" class="navbar-brand">
+      <div class="logo-icon"><i class="fas fa-brain"></i></div>
+      ML Visualizer
+    </a>
+    <ul class="navbar-links"><li><a href="../index.html">← All Algorithms</a></li></ul>
+  </nav>
+
+  <section class="algo-hero" style="background: linear-gradient(135deg, #f3eeff 0%, #f5f0ff 50%, #f8f9fc 100%);">
+    <a href="../index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
+    <div class="algo-badge" style="background:rgba(139,92,246,0.1); color:var(--accent-purple);">
+      <i class="fas fa-wave-square"></i> Classification · Supervised
+    </div>
+    <h1>Logistic Regression</h1>
+    <p>Understand how the sigmoid function maps predictions to probabilities and creates decision boundaries.</p>
+  </section>
+
+  <div class="algo-content">
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(139,92,246,0.1); color:var(--accent-purple);"><i class="fas fa-lightbulb"></i></span> What is Logistic Regression?</h2>
+      <p>Despite its name, Logistic Regression is a <strong>classification</strong> algorithm. It uses the <strong>sigmoid function</strong> to map any real-valued number into a probability between 0 and 1, then applies a threshold (typically 0.5) to classify data into two categories.</p>
+      <div class="formula-box">σ(z) = 1 / (1 + e⁻ᶻ)&nbsp;&nbsp;&nbsp;where z = w·x + b</div>
+    </div>
+
+    <!-- Sigmoid Visualization -->
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(139,92,246,0.1); color:var(--accent-purple);"><i class="fas fa-chart-area"></i></span> Sigmoid Function</h2>
+      <p>The S-shaped curve that squashes any input into the (0, 1) range. Hover over the curve to explore values.</p>
+      <div class="viz-container">
+        <div class="viz-canvas-wrapper">
+          <canvas id="sigmoid-canvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Decision Boundary -->
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(236,72,153,0.1); color:var(--accent-pink);"><i class="fas fa-play-circle"></i></span> Interactive Decision Boundary</h2>
+      <p>Click to add <strong style="color:var(--accent-blue);">blue (class 0)</strong> or <strong style="color:var(--accent-pink);">pink (class 1)</strong> points, then train the model. Toggle the class with the button.</p>
+
+      <div class="viz-container">
+        <div class="viz-canvas-wrapper">
+          <canvas id="db-canvas"></canvas>
+        </div>
+        <div class="viz-controls">
+          <button class="viz-btn primary" id="btn-train"><i class="fas fa-play"></i> Train Model</button>
+          <button class="viz-btn" id="btn-toggle-class"><i class="fas fa-exchange-alt"></i> Placing: Class 0</button>
+          <button class="viz-btn" id="btn-sample-lg"><i class="fas fa-magic"></i> Sample Data</button>
+          <button class="viz-btn danger" id="btn-clear-lg"><i class="fas fa-trash"></i> Clear</button>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-value" id="lg-accuracy">—</div>
+          <div class="info-label">Accuracy</div>
+        </div>
+        <div class="info-card">
+          <div class="info-value" id="lg-w1">—</div>
+          <div class="info-label">Weight w₁</div>
+        </div>
+        <div class="info-card">
+          <div class="info-value" id="lg-w2">—</div>
+          <div class="info-label">Weight w₂</div>
+        </div>
+        <div class="info-card">
+          <div class="info-value" id="lg-b">—</div>
+          <div class="info-label">Bias b</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(16,185,129,0.1); color:var(--accent-green);"><i class="fas fa-cogs"></i></span> How It Works</h2>
+      <ol class="steps-list">
+        <li>Compute a weighted sum of input features: <strong>z = w₁x₁ + w₂x₂ + b</strong>.</li>
+        <li>Pass z through the <strong>sigmoid function</strong> to get a probability between 0 and 1.</li>
+        <li>Apply a threshold (0.5): if σ(z) ≥ 0.5, predict class 1; otherwise, predict class 0.</li>
+        <li>Use the <strong>Binary Cross-Entropy</strong> loss to measure how wrong the predictions are.</li>
+        <li>Use gradient descent to update weights and bias to minimize the loss.</li>
+      </ol>
+    </div>
+
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(245,158,11,0.1); color:var(--accent-orange);"><i class="fas fa-lightbulb"></i></span> Real-World Use Cases</h2>
+      <ul>
+        <li>Email spam detection (spam vs not spam)</li>
+        <li>Medical diagnosis (disease present or not)</li>
+        <li>Credit card fraud detection</li>
+        <li>Customer churn prediction</li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="../js/shared.js"></script>
+  <script>
+    // ===== SIGMOID CURVE =====
+    const sig = MLViz.initCanvas('sigmoid-canvas', 700, 320);
+    const sCtx = sig.ctx, sW = sig.width, sH = sig.height;
+    const sP = 50;
+
+    function drawSigmoid(hoverX = null) {
+      MLViz.clear(sCtx, sW, sH);
+      MLViz.drawGrid(sCtx, sW, sH, sP);
+
+      // Axes
+      const axisY = MLViz.mapY(0, -0.2, 1.2, sH, sP);
+      const axisX = MLViz.mapX(0, -8, 8, sW, sP);
+      MLViz.drawLine(sCtx, sP, axisY, sW - sP, axisY, '#d1d5e0', 1);
+      MLViz.drawLine(sCtx, axisX, sP, axisX, sH - sP, '#d1d5e0', 1);
+
+      // Threshold line at 0.5
+      const threshY = MLViz.mapY(0.5, -0.2, 1.2, sH, sP);
+      MLViz.drawDashedLine(sCtx, sP, threshY, sW - sP, threshY, 'rgba(239,68,68,0.4)', 1);
+      MLViz.drawLabel(sCtx, 'Threshold = 0.5', sW - sP - 60, threshY - 8, 'rgba(239,68,68,0.7)', 10);
+
+      // Draw sigmoid curve
+      sCtx.beginPath();
+      for (let px = sP; px <= sW - sP; px++) {
+        const z = MLViz.unmapX(px, -8, 8, sW, sP);
+        const sy = MLViz.sigmoid(z);
+        const py = MLViz.mapY(sy, -0.2, 1.2, sH, sP);
+        if (px === sP) sCtx.moveTo(px, py);
+        else sCtx.lineTo(px, py);
+      }
+      sCtx.strokeStyle = '#8b5cf6';
+      sCtx.lineWidth = 3;
+      sCtx.stroke();
+
+      // Hover indicator
+      if (hoverX !== null && hoverX >= sP && hoverX <= sW - sP) {
+        const z = MLViz.unmapX(hoverX, -8, 8, sW, sP);
+        const sy = MLViz.sigmoid(z);
+        const py = MLViz.mapY(sy, -0.2, 1.2, sH, sP);
+
+        MLViz.drawDashedLine(sCtx, hoverX, sH - sP, hoverX, py, 'rgba(139,92,246,0.3)', 1);
+        MLViz.drawDashedLine(sCtx, sP, py, hoverX, py, 'rgba(139,92,246,0.3)', 1);
+        MLViz.drawPoint(sCtx, hoverX, py, 6, '#8b5cf6');
+        MLViz.drawLabel(sCtx, `z=${z.toFixed(2)}, σ=${sy.toFixed(3)}`, hoverX, py - 15, '#8b5cf6', 11);
+      }
+
+      // Labels
+      for (let z = -8; z <= 8; z += 2) {
+        const px = MLViz.mapX(z, -8, 8, sW, sP);
+        MLViz.drawLabel(sCtx, z.toString(), px, sH - sP + 18, '#9ca3b8', 10);
+      }
+      for (let v = 0; v <= 1; v += 0.25) {
+        const py = MLViz.mapY(v, -0.2, 1.2, sH, sP);
+        MLViz.drawLabel(sCtx, v.toFixed(2), sP - 22, py + 4, '#9ca3b8', 10);
+      }
+      MLViz.drawLabel(sCtx, 'z (input)', sW / 2, sH - 10, '#9ca3b8', 11);
+      sCtx.save();
+      sCtx.translate(12, sH / 2);
+      sCtx.rotate(-Math.PI / 2);
+      MLViz.drawLabel(sCtx, 'σ(z)', 0, 0, '#9ca3b8', 11);
+      sCtx.restore();
+    }
+
+    sig.canvas.addEventListener('mousemove', (e) => {
+      const rect = sig.canvas.getBoundingClientRect();
+      drawSigmoid(e.clientX - rect.left);
+    });
+    sig.canvas.addEventListener('mouseleave', () => drawSigmoid());
+    drawSigmoid();
+
+    // ===== DECISION BOUNDARY =====
+    const db = MLViz.initCanvas('db-canvas', 700, 450);
+    const dCtx = db.ctx, dW = db.width, dH = db.height;
+    const dP = 50;
+    let dataPoints = [];
+    let currentClass = 0;
+    let dbW1 = 0, dbW2 = 0, dbB = 0;
+    let trained = false;
+
+    function drawDB() {
+      MLViz.clear(dCtx, dW, dH);
+      MLViz.drawGrid(dCtx, dW, dH, dP);
+      MLViz.drawAxes(dCtx, dW, dH, dP, 'Feature x₁', 'Feature x₂');
+
+      // Decision regions (shading)
+      if (trained) {
+        const imgData = dCtx.createImageData(dW, dH);
+        for (let py = dP; py < dH - dP; py++) {
+          for (let px = dP; px < dW - dP; px++) {
+            const x1 = MLViz.unmapX(px, 0, 10, dW, dP);
+            const x2 = MLViz.unmapY(py, 0, 10, dH, dP);
+            const z = dbW1 * x1 + dbW2 * x2 + dbB;
+            const prob = MLViz.sigmoid(z);
+            const idx = (py * dW + px) * 4;
+            if (prob >= 0.5) {
+              imgData.data[idx] = 236; imgData.data[idx+1] = 72; imgData.data[idx+2] = 153; imgData.data[idx+3] = 20;
+            } else {
+              imgData.data[idx] = 79; imgData.data[idx+1] = 110; imgData.data[idx+2] = 247; imgData.data[idx+3] = 20;
+            }
+          }
+        }
+        dCtx.putImageData(imgData, 0, 0);
+        // Re-draw grid and axes on top
+        MLViz.drawGrid(dCtx, dW, dH, dP);
+        MLViz.drawAxes(dCtx, dW, dH, dP, 'Feature x₁', 'Feature x₂');
+
+        // Decision boundary line
+        if (Math.abs(dbW2) > 0.001) {
+          const x1Start = 0, x1End = 10;
+          const x2Start = -(dbW1 * x1Start + dbB) / dbW2;
+          const x2End = -(dbW1 * x1End + dbB) / dbW2;
+          const px1 = MLViz.mapX(x1Start, 0, 10, dW, dP);
+          const py1 = MLViz.mapY(x2Start, 0, 10, dH, dP);
+          const px2 = MLViz.mapX(x1End, 0, 10, dW, dP);
+          const py2 = MLViz.mapY(x2End, 0, 10, dH, dP);
+          dCtx.strokeStyle = '#1a1d2e';
+          dCtx.lineWidth = 2;
+          dCtx.setLineDash([6, 4]);
+          dCtx.beginPath(); dCtx.moveTo(px1, py1); dCtx.lineTo(px2, py2); dCtx.stroke();
+          dCtx.setLineDash([]);
+        }
+      }
+
+      // Draw points
+      dataPoints.forEach(p => {
+        const px = MLViz.mapX(p.x, 0, 10, dW, dP);
+        const py = MLViz.mapY(p.y, 0, 10, dH, dP);
+        const color = p.cls === 0 ? MLViz.colors.blue : MLViz.colors.pink;
+        MLViz.drawPoint(dCtx, px, py, 7, color);
+      });
+    }
+
+    // Add points
+    db.canvas.addEventListener('click', (e) => {
+      const rect = db.canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      if (mx >= dP && mx <= dW - dP && my >= dP && my <= dH - dP) {
+        const x = MLViz.unmapX(mx, 0, 10, dW, dP);
+        const y = MLViz.unmapY(my, 0, 10, dH, dP);
+        dataPoints.push({ x, y, cls: currentClass });
+        drawDB();
+      }
+    });
+
+    // Toggle class
+    document.getElementById('btn-toggle-class').addEventListener('click', function() {
+      currentClass = 1 - currentClass;
+      this.innerHTML = `<i class="fas fa-exchange-alt"></i> Placing: Class ${currentClass}`;
+      this.style.borderColor = currentClass === 0 ? '' : 'var(--accent-pink)';
+      this.style.color = currentClass === 0 ? '' : 'var(--accent-pink)';
+    });
+
+    // Train
+    document.getElementById('btn-train').addEventListener('click', () => {
+      if (dataPoints.length < 2) return;
+      dbW1 = 0; dbW2 = 0; dbB = 0;
+      const lr = 0.05;
+      for (let iter = 0; iter < 1000; iter++) {
+        let dw1 = 0, dw2 = 0, dbb = 0;
+        dataPoints.forEach(p => {
+          const z = dbW1 * p.x + dbW2 * p.y + dbB;
+          const pred = MLViz.sigmoid(z);
+          const err = pred - p.cls;
+          dw1 += err * p.x;
+          dw2 += err * p.y;
+          dbb += err;
+        });
+        const n = dataPoints.length;
+        dbW1 -= lr * dw1 / n;
+        dbW2 -= lr * dw2 / n;
+        dbB -= lr * dbb / n;
+      }
+      trained = true;
+
+      // Accuracy
+      let correct = 0;
+      dataPoints.forEach(p => {
+        const z = dbW1 * p.x + dbW2 * p.y + dbB;
+        const pred = MLViz.sigmoid(z) >= 0.5 ? 1 : 0;
+        if (pred === p.cls) correct++;
+      });
+      document.getElementById('lg-accuracy').textContent = ((correct / dataPoints.length) * 100).toFixed(1) + '%';
+      document.getElementById('lg-w1').textContent = dbW1.toFixed(3);
+      document.getElementById('lg-w2').textContent = dbW2.toFixed(3);
+      document.getElementById('lg-b').textContent = dbB.toFixed(3);
+
+      drawDB();
+    });
+
+    // Sample data
+    document.getElementById('btn-sample-lg').addEventListener('click', () => {
+      dataPoints = [];
+      trained = false;
+      const c0 = MLViz.generateCluster(15, 3, 3, 1.8);
+      const c1 = MLViz.generateCluster(15, 7, 7, 1.8);
+      c0.forEach(p => dataPoints.push({ x: p.x, y: p.y, cls: 0 }));
+      c1.forEach(p => dataPoints.push({ x: p.x, y: p.y, cls: 1 }));
+      drawDB();
+    });
+
+    // Clear
+    document.getElementById('btn-clear-lg').addEventListener('click', () => {
+      dataPoints = []; trained = false;
+      dbW1 = 0; dbW2 = 0; dbB = 0;
+      document.getElementById('lg-accuracy').textContent = '—';
+      document.getElementById('lg-w1').textContent = '—';
+      document.getElementById('lg-w2').textContent = '—';
+      document.getElementById('lg-b').textContent = '—';
+      drawDB();
+    });
+
+    drawDB();
+  </script>
+</body>
+</html>

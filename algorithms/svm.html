@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Learn Support Vector Machines visually. See hyperplanes, margins, and support vectors in action.">
+  <title>Support Vector Machine — ML Visualizer</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="algo-page">
+
+  <nav class="navbar">
+    <a href="../index.html" class="navbar-brand">
+      <div class="logo-icon"><i class="fas fa-brain"></i></div>
+      ML Visualizer
+    </a>
+    <ul class="navbar-links"><li><a href="../index.html">← All Algorithms</a></li></ul>
+  </nav>
+
+  <section class="algo-hero" style="background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 50%, #f8f9fc 100%);">
+    <a href="../index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
+    <div class="algo-badge" style="background:rgba(236,72,153,0.1); color:var(--accent-pink);">
+      <i class="fas fa-arrows-alt-h"></i> Classification · Supervised
+    </div>
+    <h1>Support Vector Machine</h1>
+    <p>Visualize the optimal hyperplane that maximizes the margin between two classes.</p>
+  </section>
+
+  <div class="algo-content">
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(236,72,153,0.1); color:var(--accent-pink);"><i class="fas fa-lightbulb"></i></span> What is SVM?</h2>
+      <p>A Support Vector Machine finds the <strong>optimal hyperplane</strong> that separates data into classes with the <strong>maximum margin</strong>. The data points closest to the boundary are called <strong>support vectors</strong> — they define the position and orientation of the separating hyperplane.</p>
+      <div class="formula-box">Decision: w · x + b = 0 &nbsp;|&nbsp; Margin = 2 / ‖w‖</div>
+    </div>
+
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(236,72,153,0.1); color:var(--accent-pink);"><i class="fas fa-play-circle"></i></span> Interactive Visualization</h2>
+      <p>Generate sample data and see SVM find the maximum margin hyperplane. Support vectors are highlighted with gold rings.</p>
+
+      <div class="viz-container">
+        <div class="viz-canvas-wrapper">
+          <canvas id="svm-canvas"></canvas>
+        </div>
+        <div class="viz-controls">
+          <button class="viz-btn primary" id="btn-svm-run"><i class="fas fa-play"></i> Generate & Classify</button>
+          <div class="slider-group" style="margin-left:auto;">
+            <label>Separation:</label>
+            <input type="range" id="sep-slider" min="1" max="10" value="5">
+            <span class="slider-value" id="sep-value">5</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-value" id="svm-margin">—</div>
+          <div class="info-label">Margin Width</div>
+        </div>
+        <div class="info-card">
+          <div class="info-value" id="svm-sv-count">—</div>
+          <div class="info-label">Support Vectors</div>
+        </div>
+        <div class="info-card">
+          <div class="info-value" id="svm-accuracy">—</div>
+          <div class="info-label">Classification</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(16,185,129,0.1); color:var(--accent-green);"><i class="fas fa-cogs"></i></span> How It Works</h2>
+      <ol class="steps-list">
+        <li>Find a hyperplane (line in 2D) that separates the two classes.</li>
+        <li>Among all possible separating hyperplanes, choose the one that maximizes the <strong>margin</strong> — the distance between the hyperplane and the nearest data points.</li>
+        <li>The nearest points to the hyperplane are called <strong>support vectors</strong> — removing any other point doesn't change the solution.</li>
+        <li>For non-linearly separable data, use the <strong>kernel trick</strong> to map data into higher dimensions where a linear boundary exists.</li>
+        <li>New points are classified based on which side of the hyperplane they fall on.</li>
+      </ol>
+    </div>
+
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(245,158,11,0.1); color:var(--accent-orange);"><i class="fas fa-lightbulb"></i></span> Real-World Use Cases</h2>
+      <ul>
+        <li>Text and document classification</li>
+        <li>Image recognition and face detection</li>
+        <li>Bioinformatics (protein classification)</li>
+        <li>Handwriting recognition</li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="../js/shared.js"></script>
+  <script>
+    const P = 50;
+    const sv = MLViz.initCanvas('svm-canvas', 700, 450);
+    const ctx = sv.ctx, W = sv.width, H = sv.height;
+    const xMin = 0, xMax = 10, yMin = 0, yMax = 10;
+
+    let svmData = [];
+    let svmW1 = 0, svmW2 = 0, svmB = 0;
+    let supportVectors = [];
+    let hasTrained = false;
+
+    function drawSVM() {
+      MLViz.clear(ctx, W, H);
+      MLViz.drawGrid(ctx, W, H, P);
+      MLViz.drawAxes(ctx, W, H, P, 'Feature x₁', 'Feature x₂');
+
+      if (hasTrained && Math.abs(svmW2) > 0.001) {
+        // Margin region
+        const margin = 1 / Math.sqrt(svmW1 * svmW1 + svmW2 * svmW2);
+
+        for (let offset = -1; offset <= 1; offset++) {
+          const bOff = svmB + offset;
+          const x1s = 0, x1e = 10;
+          const x2s = -(svmW1 * x1s + bOff) / svmW2;
+          const x2e = -(svmW1 * x1e + bOff) / svmW2;
+          const px1 = MLViz.mapX(x1s, xMin, xMax, W, P);
+          const py1 = MLViz.mapY(x2s, yMin, yMax, H, P);
+          const px2 = MLViz.mapX(x1e, xMin, xMax, W, P);
+          const py2 = MLViz.mapY(x2e, yMin, yMax, H, P);
+
+          if (offset === 0) {
+            // Main hyperplane
+            ctx.strokeStyle = '#1a1d2e';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(px1, py1); ctx.lineTo(px2, py2); ctx.stroke();
+          } else {
+            // Margin lines
+            ctx.strokeStyle = 'rgba(236,72,153,0.4)';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath(); ctx.moveTo(px1, py1); ctx.lineTo(px2, py2); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        }
+
+        // Fill margin area
+        const bUp = svmB + 1, bDown = svmB - 1;
+        ctx.fillStyle = 'rgba(236,72,153,0.06)';
+        ctx.beginPath();
+        const pts = [
+          { x: 0, y: -(svmW1 * 0 + bUp) / svmW2 },
+          { x: 10, y: -(svmW1 * 10 + bUp) / svmW2 },
+          { x: 10, y: -(svmW1 * 10 + bDown) / svmW2 },
+          { x: 0, y: -(svmW1 * 0 + bDown) / svmW2 },
+        ];
+        pts.forEach((p, i) => {
+          const px = MLViz.mapX(p.x, xMin, xMax, W, P);
+          const py = MLViz.mapY(p.y, yMin, yMax, H, P);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Points
+      svmData.forEach(p => {
+        const px = MLViz.mapX(p.x, xMin, xMax, W, P);
+        const py = MLViz.mapY(p.y, yMin, yMax, H, P);
+        const color = p.cls === -1 ? MLViz.colors.blue : MLViz.colors.pink;
+        MLViz.drawPoint(ctx, px, py, 6, color);
+
+        // Highlight support vectors
+        if (supportVectors.includes(p)) {
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(px, py, 11, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      });
+
+      // Legend
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.fillRect(W - P - 120, P + 5, 115, 55);
+      ctx.strokeStyle = '#e8ecf4';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(W - P - 120, P + 5, 115, 55);
+      MLViz.drawPoint(ctx, W - P - 105, P + 22, 5, MLViz.colors.blue, false);
+      MLViz.drawLabel(ctx, 'Class −1', W - P - 65, P + 25, '#5a6078', 10, 'center');
+      MLViz.drawPoint(ctx, W - P - 105, P + 42, 5, MLViz.colors.pink, false);
+      MLViz.drawLabel(ctx, 'Class +1', W - P - 65, P + 45, '#5a6078', 10, 'center');
+    }
+
+    document.getElementById('btn-svm-run').addEventListener('click', () => {
+      const sep = parseInt(document.getElementById('sep-slider').value) / 5;
+      svmData = [];
+      supportVectors = [];
+
+      // Generate two linearly separable clusters
+      const c0 = MLViz.generateCluster(18, 3, 3 + sep, 1.5);
+      const c1 = MLViz.generateCluster(18, 7, 7 - sep, 1.5);
+      c0.forEach(p => svmData.push({ x: Math.max(0.3, Math.min(9.7, p.x)), y: Math.max(0.3, Math.min(9.7, p.y)), cls: -1 }));
+      c1.forEach(p => svmData.push({ x: Math.max(0.3, Math.min(9.7, p.x)), y: Math.max(0.3, Math.min(9.7, p.y)), cls: 1 }));
+
+      // Simple perceptron + find support vectors
+      svmW1 = 0; svmW2 = 0; svmB = 0;
+      const lr = 0.01;
+      for (let iter = 0; iter < 2000; iter++) {
+        svmData.forEach(p => {
+          const decision = svmW1 * p.x + svmW2 * p.y + svmB;
+          if (p.cls * decision < 1) {
+            svmW1 += lr * (p.cls * p.x - 0.01 * svmW1);
+            svmW2 += lr * (p.cls * p.y - 0.01 * svmW2);
+            svmB += lr * p.cls;
+          } else {
+            svmW1 -= lr * 0.01 * svmW1;
+            svmW2 -= lr * 0.01 * svmW2;
+          }
+        });
+      }
+
+      // Find support vectors (points closest to the boundary)
+      const distances = svmData.map(p => ({
+        point: p,
+        dist: Math.abs(svmW1 * p.x + svmW2 * p.y + svmB) / Math.sqrt(svmW1 ** 2 + svmW2 ** 2)
+      })).sort((a, b) => a.dist - b.dist);
+
+      supportVectors = distances.slice(0, 4).map(d => d.point);
+      hasTrained = true;
+
+      const marginVal = (2 / Math.sqrt(svmW1 ** 2 + svmW2 ** 2)).toFixed(3);
+      document.getElementById('svm-margin').textContent = marginVal;
+      document.getElementById('svm-sv-count').textContent = supportVectors.length;
+
+      let correct = 0;
+      svmData.forEach(p => {
+        const pred = svmW1 * p.x + svmW2 * p.y + svmB >= 0 ? 1 : -1;
+        if (pred === p.cls) correct++;
+      });
+      document.getElementById('svm-accuracy').textContent = ((correct / svmData.length) * 100).toFixed(1) + '%';
+
+      drawSVM();
+    });
+
+    document.getElementById('sep-slider').addEventListener('input', (e) => {
+      document.getElementById('sep-value').textContent = e.target.value;
+    });
+
+    drawSVM();
+  </script>
+</body>
+</html>

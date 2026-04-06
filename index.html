@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Learn machine learning algorithms visually with interactive demos and animations. Explore linear regression, logistic regression, decision trees, KNN, SVM, K-Means, and more.">
+  <title>ML Visualizer — Learn Machine Learning Algorithms Visually</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="navbar-brand">
+      <div class="logo-icon"><i class="fas fa-brain"></i></div>
+      ML Visualizer
+    </a>
+    <ul class="navbar-links">
+      <li><a href="index.html" class="active">Algorithms</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-badge">
+      <i class="fas fa-sparkles"></i> Interactive Learning Platform
+    </div>
+    <h1>Learn ML Algorithms<br><span class="highlight">Visually</span></h1>
+    <p>Explore machine learning algorithms through beautiful interactive visualizations.<br>Click, drag, and experiment to build real intuition.</p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="stat-number">8</div>
+        <div class="stat-label">Algorithms</div>
+      </div>
+      <div class="hero-stat">
+        <div class="stat-number">Interactive</div>
+        <div class="stat-label">Visualizations</div>
+      </div>
+      <div class="hero-stat">
+        <div class="stat-number">Free</div>
+        <div class="stat-label">Open Access</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Category Tabs -->
+  <section class="tabs-section">
+    <div class="tabs-wrapper" id="category-tabs">
+      <button class="tab-btn active" data-category="all">All Algorithms</button>
+      <button class="tab-btn" data-category="regression">Regression</button>
+      <button class="tab-btn" data-category="classification">Classification</button>
+      <button class="tab-btn" data-category="clustering">Clustering</button>
+      <button class="tab-btn" data-category="deep-learning">Deep Learning</button>
+    </div>
+  </section>
+
+  <!-- Algorithm Cards -->
+  <section class="cards-section">
+    <div class="cards-grid" id="cards-grid">
+
+      <!-- Linear Regression -->
+      <a href="algorithms/linear-regression.html" class="algo-card" data-color="blue" data-category="regression">
+        <div class="card-header">
+          <div class="card-icon blue"><i class="fas fa-chart-line"></i></div>
+          <span class="card-difficulty beginner">Beginner</span>
+        </div>
+        <h3 class="card-title">Linear Regression</h3>
+        <p class="card-description">Find the best-fit line through data points. Visualize gradient descent optimizing the cost function in real-time.</p>
+        <div class="card-footer">
+          <div class="card-tags">
+            <span class="card-tag">Supervised</span>
+            <span class="card-tag">Regression</span>
+          </div>
+          <div class="card-arrow"><i class="fas fa-arrow-right"></i></div>
+        </div>
+      </a>
+
+      <!-- Logistic Regression -->
+      <a href="algorithms/logistic-regression.html" class="algo-card" data-color="purple" data-category="classification">
+        <div class="card-header">
+          <div class="card-icon purple"><i class="fas fa-wave-square"></i></div>
+          <span class="card-difficulty beginner">Beginner</span>
+        </div>
+        <h3 class="card-title">Logistic Regression</h3>
+        <p class="card-description">Explore the sigmoid function and see how decision boundaries separate binary classes with probability curves.</p>
+        <div class="card-footer">
+          <div class="card-tags">
+            <span class="card-tag">Supervised</span>
+            <span class="card-tag">Classification</span>
+          </div>
+          <div class="card-arrow"><i class="fas fa-arrow-right"></i></div>
+        </div>
+      </a>
+
+      <!-- Decision Tree -->
+      <a href="algorithms/decision-tree.html" class="algo-card" data-color="green" data-category="classification">
+        <div class="card-header">
+          <div class="card-icon green"><i class="fas fa-sitemap"></i></div>
+          <span class="card-difficulty intermediate">Intermediate</span>
+        </div>
+        <h3 class="card-title">Decision Tree</h3>
+        <p class="card-description">Watch a tree grow as it learns to split data. See Gini impurity guide each decision at every node.</p>
+        <div class="card-footer">
+          <div class="card-tags">
+            <span class="card-tag">Supervised</span>
+            <span class="card-tag">Classification</span>
+          </div>
+          <div class="card-arrow"><i class="fas fa-arrow-right"></i></div>
+        </div>
+      </a>
+
+      <!-- KNN -->
+      <a href="algorithms/knn.html" class="algo-card" data-color="orange" data-category="classification">
+        <div class="card-header">
+          <div class="card-icon orange"><i class="fas fa-bullseye"></i></div>
+          <span class="card-difficulty beginner">Beginner</span>
+        </div>
+        <h3 class="card-title">K-Nearest Neighbors</h3>
+        <p class="card-description">Click to place a new point and watch KNN find its nearest neighbors to predict the class with animated circles.</p>
+        <div class="card-footer">
+          <div class="card-tags">
+            <span class="card-tag">Supervised</span>
+            <span class="card-tag">Instance-Based</span>
+          </div>
+          <div class="card-arrow"><i class="fas fa-arrow-right"></i></div>
+        </div>
+      </a>
+
+      <!-- SVM -->
+      <a href="algorithms/svm.html" class="algo-card" data-color="pink" data-category="classification">
+        <div class="card-header">
+          <div class="card-icon pink"><i class="fas fa-arrows-alt-h"></i></div>
+          <span class="card-difficulty intermediate">Intermediate</span>
+        </div>
+        <h3 class="card-title">Support Vector Machine</h3>
+        <p class="card-description">Visualize the optimal hyperplane maximizing the margin between classes. See support vectors that define the boundary.</p>
+        <div class="card-footer">
+          <div class="card-tags">
+            <span class="card-tag">Supervised</span>
+            <span class="card-tag">Classification</span>
+          </div>
+          <div class="card-arrow"><i class="fas fa-arrow-right"></i></div>
+        </div>
+      </a>
+
+      <!-- K-Means -->
+      <a href="algorithms/kmeans.html" class="algo-card" data-color="teal" data-category="clustering">
+        <div class="card-header">
+          <div class="card-icon teal"><i class="fas fa-circle-nodes"></i></div>
+          <span class="card-difficulty beginner">Beginner</span>
+        </div>
+        <h3 class="card-title">K-Means Clustering</h3>
+        <p class="card-description">Watch centroids move and clusters form step-by-step. Experiment with different K values to see how groups emerge.</p>
+        <div class="card-footer">
+          <div class="card-tags">
+            <span class="card-tag">Unsupervised</span>
+            <span class="card-tag">Clustering</span>
+          </div>
+          <div class="card-arrow"><i class="fas fa-arrow-right"></i></div>
+        </div>
+      </a>
+
+      <!-- Naive Bayes -->
+      <a href="algorithms/naive-bayes.html" class="algo-card" data-color="indigo" data-category="classification">
+        <div class="card-header">
+          <div class="card-icon indigo"><i class="fas fa-percentage"></i></div>
+          <span class="card-difficulty intermediate">Intermediate</span>
+        </div>
+        <h3 class="card-title">Naive Bayes</h3>
+        <p class="card-description">See Bayes' theorem in action with probability distributions. Interactive classification shows how priors update to posteriors.</p>
+        <div class="card-footer">
+          <div class="card-tags">
+            <span class="card-tag">Supervised</span>
+            <span class="card-tag">Probabilistic</span>
+          </div>
+          <div class="card-arrow"><i class="fas fa-arrow-right"></i></div>
+        </div>
+      </a>
+
+      <!-- Neural Network -->
+      <a href="algorithms/neural-network.html" class="algo-card" data-color="red" data-category="deep-learning">
+        <div class="card-header">
+          <div class="card-icon red"><i class="fas fa-network-wired"></i></div>
+          <span class="card-difficulty advanced">Advanced</span>
+        </div>
+        <h3 class="card-title">Neural Network</h3>
+        <p class="card-description">Watch data flow through layers of neurons. See activations light up and weights adjust during forward propagation.</p>
+        <div class="card-footer">
+          <div class="card-tags">
+            <span class="card-tag">Deep Learning</span>
+            <span class="card-tag">Neural Net</span>
+          </div>
+          <div class="card-arrow"><i class="fas fa-arrow-right"></i></div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer style="text-align:center; padding:2rem; color:var(--text-muted); font-size:0.8rem;" id="about">
+    <p>ML Visualizer — Built to make machine learning intuitive and accessible.</p>
+    <p style="margin-top:4px;">Learn by seeing. Understand by interacting.</p>
+  </footer>
+
+  <script>
+    // Tab filtering
+    const tabs = document.querySelectorAll('.tab-btn');
+    const cards = document.querySelectorAll('.algo-card');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const category = tab.dataset.category;
+
+        cards.forEach((card, i) => {
+          if (category === 'all' || card.dataset.category === category) {
+            card.style.display = 'flex';
+            card.style.animation = `fadeInUp 0.4s ease ${i * 0.05}s backwards`;
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

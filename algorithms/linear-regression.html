@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Learn Linear Regression visually with interactive scatter plots and gradient descent animations.">
+  <title>Linear Regression — ML Visualizer</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="algo-page">
+
+  <nav class="navbar">
+    <a href="../index.html" class="navbar-brand">
+      <div class="logo-icon"><i class="fas fa-brain"></i></div>
+      ML Visualizer
+    </a>
+    <ul class="navbar-links">
+      <li><a href="../index.html">← All Algorithms</a></li>
+    </ul>
+  </nav>
+
+  <section class="algo-hero" style="background: linear-gradient(135deg, #eef2ff 0%, #f0f4ff 50%, #f8f9fc 100%);">
+    <a href="../index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
+    <div class="algo-badge" style="background:rgba(79,110,247,0.1); color:var(--accent-blue);">
+      <i class="fas fa-chart-line"></i> Regression · Supervised
+    </div>
+    <h1>Linear Regression</h1>
+    <p>Fit a best-fit line through data points and watch gradient descent optimize the cost function in real-time.</p>
+  </section>
+
+  <div class="algo-content">
+    <!-- What is it -->
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(79,110,247,0.1); color:var(--accent-blue);"><i class="fas fa-lightbulb"></i></span> What is Linear Regression?</h2>
+      <p>Linear Regression is one of the simplest and most fundamental algorithms in machine learning. It finds a <strong>straight line</strong> (or hyperplane in higher dimensions) that best fits the given data points by minimizing the sum of squared errors between predicted and actual values.</p>
+      <div class="formula-box">ŷ = w · x + b</div>
+      <p style="margin-top:0.8rem;">Where <strong>w</strong> is the weight (slope), <strong>b</strong> is the bias (intercept), <strong>x</strong> is the input feature, and <strong>ŷ</strong> is the predicted output.</p>
+    </div>
+
+    <!-- Interactive Visualization -->
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(79,110,247,0.1); color:var(--accent-blue);"><i class="fas fa-play-circle"></i></span> Interactive Visualization</h2>
+      <p>Click on the canvas to add data points, then hit <strong>Fit Line</strong> to run gradient descent and see the best-fit line animate into place.</p>
+
+      <div class="viz-container">
+        <div class="viz-canvas-wrapper">
+          <canvas id="lr-canvas"></canvas>
+        </div>
+        <div class="viz-controls">
+          <button class="viz-btn primary" id="btn-fit"><i class="fas fa-play"></i> Fit Line</button>
+          <button class="viz-btn" id="btn-sample"><i class="fas fa-magic"></i> Sample Data</button>
+          <button class="viz-btn danger" id="btn-clear"><i class="fas fa-trash"></i> Clear</button>
+          <div class="slider-group" style="margin-left:auto;">
+            <label>Learning Rate:</label>
+            <input type="range" id="lr-slider" min="1" max="100" value="10">
+            <span class="slider-value" id="lr-value">0.010</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid" id="lr-stats">
+        <div class="info-card">
+          <div class="info-value" id="stat-slope">—</div>
+          <div class="info-label">Slope (w)</div>
+        </div>
+        <div class="info-card">
+          <div class="info-value" id="stat-intercept">—</div>
+          <div class="info-label">Intercept (b)</div>
+        </div>
+        <div class="info-card">
+          <div class="info-value" id="stat-mse">—</div>
+          <div class="info-label">MSE (Cost)</div>
+        </div>
+        <div class="info-card">
+          <div class="info-value" id="stat-iter">—</div>
+          <div class="info-label">Iterations</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- How it works -->
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(16,185,129,0.1); color:var(--accent-green);"><i class="fas fa-cogs"></i></span> How It Works</h2>
+      <ol class="steps-list">
+        <li>Start with random values for weight <strong>w</strong> and bias <strong>b</strong>.</li>
+        <li>For each data point, compute the predicted value: <strong>ŷ = wx + b</strong>.</li>
+        <li>Calculate the <strong>Mean Squared Error (MSE)</strong>: the average of (actual − predicted)² across all points.</li>
+        <li>Compute <strong>gradients</strong> — how much to adjust w and b to reduce the error.</li>
+        <li>Update w and b by subtracting the gradient multiplied by the <strong>learning rate</strong>.</li>
+        <li>Repeat until the cost function converges (stops decreasing significantly).</li>
+      </ol>
+    </div>
+
+    <!-- Key Concepts -->
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(139,92,246,0.1); color:var(--accent-purple);"><i class="fas fa-key"></i></span> Key Concepts</h2>
+      <ul>
+        <li><strong>Cost Function (MSE):</strong> Measures how wrong the model's predictions are. The goal is to minimize this value.</li>
+        <li><strong>Gradient Descent:</strong> An optimization algorithm that iteratively adjusts parameters to minimize the cost function.</li>
+        <li><strong>Learning Rate:</strong> Controls how big each parameter update step is. Too high = overshooting; too low = slow convergence.</li>
+        <li><strong>Overfitting vs Underfitting:</strong> Linear regression can underfit complex, nonlinear data but rarely overfits with a single feature.</li>
+      </ul>
+    </div>
+
+    <!-- Use Cases -->
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(245,158,11,0.1); color:var(--accent-orange);"><i class="fas fa-lightbulb"></i></span> Real-World Use Cases</h2>
+      <ul>
+        <li>Predicting house prices based on square footage</li>
+        <li>Estimating salary based on years of experience</li>
+        <li>Forecasting sales revenue from advertising spend</li>
+        <li>Predicting temperature trends over time</li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="../js/shared.js"></script>
+  <script>
+    const P = 50; // padding
+    let points = [];
+    let w = 0, b = 0;
+    let animId = null;
+    let iteration = 0;
+
+    const { canvas, ctx, width, height } = MLViz.initCanvas('lr-canvas', 700, 400);
+
+    const xMin = 0, xMax = 10, yMin = 0, yMax = 10;
+
+    function draw() {
+      MLViz.clear(ctx, width, height);
+      MLViz.drawGrid(ctx, width, height, P);
+      MLViz.drawAxes(ctx, width, height, P, 'Feature (x)', 'Target (y)');
+
+      // Draw error lines
+      if (iteration > 0) {
+        points.forEach(p => {
+          const px = MLViz.mapX(p.x, xMin, xMax, width, P);
+          const py = MLViz.mapY(p.y, yMin, yMax, height, P);
+          const predY = w * p.x + b;
+          const predPy = MLViz.mapY(predY, yMin, yMax, height, P);
+          ctx.strokeStyle = 'rgba(239,68,68,0.25)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(px, predPy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        });
+      }
+
+      // Draw regression line
+      if (iteration > 0) {
+        const x1 = xMin, x2 = xMax;
+        const y1 = w * x1 + b, y2 = w * x2 + b;
+        const px1 = MLViz.mapX(x1, xMin, xMax, width, P);
+        const py1 = MLViz.mapY(y1, yMin, yMax, height, P);
+        const px2 = MLViz.mapX(x2, xMin, xMax, width, P);
+        const py2 = MLViz.mapY(y2, yMin, yMax, height, P);
+
+        // Line glow
+        ctx.strokeStyle = 'rgba(79,110,247,0.15)';
+        ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.moveTo(px1, py1); ctx.lineTo(px2, py2); ctx.stroke();
+
+        // Line
+        ctx.strokeStyle = MLViz.colors.blue;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(px1, py1); ctx.lineTo(px2, py2); ctx.stroke();
+      }
+
+      // Draw points
+      points.forEach(p => {
+        const px = MLViz.mapX(p.x, xMin, xMax, width, P);
+        const py = MLViz.mapY(p.y, yMin, yMax, height, P);
+        MLViz.drawPoint(ctx, px, py, 7, MLViz.colors.blue);
+      });
+
+      // Axis labels
+      for (let i = 0; i <= 10; i += 2) {
+        const px = MLViz.mapX(i, xMin, xMax, width, P);
+        const py = MLViz.mapY(i, yMin, yMax, height, P);
+        MLViz.drawLabel(ctx, i.toString(), px, height - P + 18, '#9ca3b8', 10);
+        MLViz.drawLabel(ctx, i.toString(), P - 15, py + 4, '#9ca3b8', 10);
+      }
+    }
+
+    function mse() {
+      if (points.length === 0) return 0;
+      return points.reduce((sum, p) => sum + (p.y - (w * p.x + b)) ** 2, 0) / points.length;
+    }
+
+    function updateStats() {
+      document.getElementById('stat-slope').textContent = w.toFixed(4);
+      document.getElementById('stat-intercept').textContent = b.toFixed(4);
+      document.getElementById('stat-mse').textContent = mse().toFixed(4);
+      document.getElementById('stat-iter').textContent = iteration;
+    }
+
+    // Click to add point
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      if (mx >= P && mx <= width - P && my >= P && my <= height - P) {
+        const dataX = MLViz.unmapX(mx, xMin, xMax, width, P);
+        const dataY = MLViz.unmapY(my, yMin, yMax, height, P);
+        points.push({ x: dataX, y: dataY });
+        draw();
+      }
+    });
+
+    // Fit button — animated gradient descent
+    document.getElementById('btn-fit').addEventListener('click', () => {
+      if (points.length < 2) return;
+      if (animId) cancelAnimationFrame(animId);
+
+      w = 0; b = 0; iteration = 0;
+      const lr = parseFloat(document.getElementById('lr-slider').value) / 1000;
+      const maxIter = 300;
+
+      function step() {
+        const n = points.length;
+        let dw = 0, db = 0;
+        points.forEach(p => {
+          const pred = w * p.x + b;
+          const err = pred - p.y;
+          dw += err * p.x;
+          db += err;
+        });
+        dw /= n; db /= n;
+        w -= lr * dw;
+        b -= lr * db;
+        iteration++;
+
+        draw();
+        updateStats();
+
+        if (iteration < maxIter) {
+          animId = requestAnimationFrame(step);
+        }
+      }
+      step();
+    });
+
+    // Sample data
+    document.getElementById('btn-sample').addEventListener('click', () => {
+      if (animId) cancelAnimationFrame(animId);
+      points = MLViz.generateLinearData(20, 0.7, 1.5, [0.5, 9.5], 1.2);
+      w = 0; b = 0; iteration = 0;
+      updateStats();
+      draw();
+    });
+
+    // Clear
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      if (animId) cancelAnimationFrame(animId);
+      points = []; w = 0; b = 0; iteration = 0;
+      updateStats();
+      draw();
+    });
+
+    // LR slider
+    document.getElementById('lr-slider').addEventListener('input', (e) => {
+      document.getElementById('lr-value').textContent = (e.target.value / 1000).toFixed(3);
+    });
+
+    draw();
+  </script>
+</body>
+</html>

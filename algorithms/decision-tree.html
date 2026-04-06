@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Learn Decision Trees visually. Watch the tree grow as it splits data using Gini impurity.">
+  <title>Decision Tree — ML Visualizer</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="algo-page">
+
+  <nav class="navbar">
+    <a href="../index.html" class="navbar-brand">
+      <div class="logo-icon"><i class="fas fa-brain"></i></div>
+      ML Visualizer
+    </a>
+    <ul class="navbar-links"><li><a href="../index.html">← All Algorithms</a></li></ul>
+  </nav>
+
+  <section class="algo-hero" style="background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 50%, #f8f9fc 100%);">
+    <a href="../index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
+    <div class="algo-badge" style="background:rgba(16,185,129,0.1); color:var(--accent-green);">
+      <i class="fas fa-sitemap"></i> Classification · Supervised
+    </div>
+    <h1>Decision Tree</h1>
+    <p>Watch how a tree splits data at each node using Gini impurity to achieve the purest classifications.</p>
+  </section>
+
+  <div class="algo-content">
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(16,185,129,0.1); color:var(--accent-green);"><i class="fas fa-lightbulb"></i></span> What is a Decision Tree?</h2>
+      <p>A Decision Tree is a flowchart-like structure where each internal node represents a <strong>test on a feature</strong>, each branch represents the <strong>outcome</strong> of that test, and each leaf node represents a <strong>class label</strong>. The algorithm recursively splits the data by choosing the feature and threshold that best separates the classes.</p>
+      <div class="formula-box">Gini Impurity = 1 − Σ(pᵢ²)</div>
+      <p style="margin-top:0.8rem;">Where <strong>pᵢ</strong> is the proportion of samples belonging to class i at a given node. A Gini of 0 means the node is perfectly pure.</p>
+    </div>
+
+    <!-- Tree Visualization -->
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(16,185,129,0.1); color:var(--accent-green);"><i class="fas fa-play-circle"></i></span> Interactive Visualization</h2>
+      <p>Click <strong>Generate & Build Tree</strong> to create sample data and watch the decision tree classify it. The scatter plot shows the data and the tree diagram shows the splits.</p>
+
+      <div class="viz-container">
+        <div class="viz-canvas-wrapper">
+          <canvas id="dt-scatter"></canvas>
+        </div>
+        <div style="margin-top:1rem;">
+          <div class="viz-canvas-wrapper">
+            <canvas id="dt-tree"></canvas>
+          </div>
+        </div>
+        <div class="viz-controls">
+          <button class="viz-btn primary" id="btn-build-tree"><i class="fas fa-play"></i> Generate & Build Tree</button>
+          <div class="slider-group" style="margin-left:auto;">
+            <label>Max Depth:</label>
+            <input type="range" id="depth-slider" min="1" max="5" value="3">
+            <span class="slider-value" id="depth-value">3</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(139,92,246,0.1); color:var(--accent-purple);"><i class="fas fa-cogs"></i></span> How It Works</h2>
+      <ol class="steps-list">
+        <li>Start with all data at the root node.</li>
+        <li>For each feature, try every possible split threshold.</li>
+        <li>Choose the split that produces the lowest <strong>weighted Gini impurity</strong> in the child nodes.</li>
+        <li>Recursively repeat for each child node until: the node is pure, max depth is reached, or minimum samples aren't met.</li>
+        <li>To predict a new point, traverse the tree from root to a leaf, following the split conditions.</li>
+      </ol>
+    </div>
+
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(245,158,11,0.1); color:var(--accent-orange);"><i class="fas fa-lightbulb"></i></span> Real-World Use Cases</h2>
+      <ul>
+        <li>Medical diagnosis (symptom-based classification)</li>
+        <li>Customer segmentation for marketing</li>
+        <li>Loan approval decision-making</li>
+        <li>Failure detection in manufacturing</li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="../js/shared.js"></script>
+  <script>
+    const P = 50;
+    let dtData = [];
+    let treeRoot = null;
+
+    const sc = MLViz.initCanvas('dt-scatter', 700, 380);
+    const tr = MLViz.initCanvas('dt-tree', 700, 300);
+
+    const xMin = 0, xMax = 10, yMin = 0, yMax = 10;
+
+    // Build a simple decision tree
+    function gini(labels) {
+      const counts = {};
+      labels.forEach(l => counts[l] = (counts[l] || 0) + 1);
+      let g = 1;
+      const n = labels.length;
+      for (let c in counts) g -= (counts[c] / n) ** 2;
+      return g;
+    }
+
+    function bestSplit(data, depth, maxDepth) {
+      const labels = data.map(d => d.cls);
+      if (gini(labels) === 0 || depth >= maxDepth || data.length < 4) {
+        const counts = {};
+        labels.forEach(l => counts[l] = (counts[l] || 0) + 1);
+        let majority = 0, maxC = 0;
+        for (let c in counts) { if (counts[c] > maxC) { maxC = counts[c]; majority = parseInt(c); } }
+        return { leaf: true, cls: majority, count: data.length, gini: gini(labels).toFixed(3) };
+      }
+
+      let bestG = Infinity, bestFeat = 'x', bestThresh = 5;
+      ['x', 'y'].forEach(feat => {
+        const vals = [...new Set(data.map(d => d[feat]))].sort((a, b) => a - b);
+        for (let i = 0; i < vals.length - 1; i++) {
+          const thresh = (vals[i] + vals[i + 1]) / 2;
+          const left = data.filter(d => d[feat] <= thresh);
+          const right = data.filter(d => d[feat] > thresh);
+          if (left.length === 0 || right.length === 0) continue;
+          const wg = (left.length * gini(left.map(d => d.cls)) + right.length * gini(right.map(d => d.cls))) / data.length;
+          if (wg < bestG) { bestG = wg; bestFeat = feat; bestThresh = thresh; }
+        }
+      });
+
+      const leftData = data.filter(d => d[bestFeat] <= bestThresh);
+      const rightData = data.filter(d => d[bestFeat] > bestThresh);
+
+      if (leftData.length === 0 || rightData.length === 0) {
+        const counts = {};
+        labels.forEach(l => counts[l] = (counts[l] || 0) + 1);
+        let majority = 0, maxC = 0;
+        for (let c in counts) { if (counts[c] > maxC) { maxC = counts[c]; majority = parseInt(c); } }
+        return { leaf: true, cls: majority, count: data.length, gini: gini(labels).toFixed(3) };
+      }
+
+      return {
+        leaf: false,
+        feature: bestFeat,
+        threshold: bestThresh,
+        gini: gini(labels).toFixed(3),
+        count: data.length,
+        left: bestSplit(leftData, depth + 1, maxDepth),
+        right: bestSplit(rightData, depth + 1, maxDepth)
+      };
+    }
+
+    function drawScatter() {
+      MLViz.clear(sc.ctx, sc.width, sc.height);
+      MLViz.drawGrid(sc.ctx, sc.width, sc.height, P);
+      MLViz.drawAxes(sc.ctx, sc.width, sc.height, P, 'Feature x₁', 'Feature x₂');
+
+      // Draw split lines
+      if (treeRoot) drawSplitLines(sc.ctx, treeRoot, xMin, xMax, yMin, yMax);
+
+      dtData.forEach(p => {
+        const px = MLViz.mapX(p.x, xMin, xMax, sc.width, P);
+        const py = MLViz.mapY(p.y, yMin, yMax, sc.height, P);
+        const color = p.cls === 0 ? MLViz.colors.blue : p.cls === 1 ? MLViz.colors.pink : MLViz.colors.green;
+        MLViz.drawPoint(sc.ctx, px, py, 6, color);
+      });
+    }
+
+    function drawSplitLines(ctx, node, x0, x1, y0, y1) {
+      if (node.leaf) return;
+      const feat = node.feature;
+      const thresh = node.threshold;
+
+      ctx.strokeStyle = 'rgba(16,185,129,0.5)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      if (feat === 'x') {
+        const px = MLViz.mapX(thresh, xMin, xMax, sc.width, P);
+        const py0 = MLViz.mapY(y0, yMin, yMax, sc.height, P);
+        const py1 = MLViz.mapY(y1, yMin, yMax, sc.height, P);
+        ctx.moveTo(px, py0); ctx.lineTo(px, py1);
+      } else {
+        const py = MLViz.mapY(thresh, yMin, yMax, sc.height, P);
+        const px0 = MLViz.mapX(x0, xMin, xMax, sc.width, P);
+        const px1 = MLViz.mapX(x1, xMin, xMax, sc.width, P);
+        ctx.moveTo(px0, py); ctx.lineTo(px1, py);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (feat === 'x') {
+        drawSplitLines(ctx, node.left, x0, thresh, y0, y1);
+        drawSplitLines(ctx, node.right, thresh, x1, y0, y1);
+      } else {
+        drawSplitLines(ctx, node.left, x0, x1, y0, thresh);
+        drawSplitLines(ctx, node.right, x0, x1, thresh, y1);
+      }
+    }
+
+    function drawTreeDiagram() {
+      MLViz.clear(tr.ctx, tr.width, tr.height);
+      if (!treeRoot) return;
+
+      function getDepth(node) {
+        if (node.leaf) return 1;
+        return 1 + Math.max(getDepth(node.left), getDepth(node.right));
+      }
+
+      const depth = getDepth(treeRoot);
+      const levelH = (tr.height - 60) / depth;
+
+      function drawNode(node, x, y, spread) {
+        const nodeW = 90, nodeH = 36;
+        const r = 10;
+
+        if (node.leaf) {
+          const clr = node.cls === 0 ? MLViz.colors.blue : node.cls === 1 ? MLViz.colors.pink : MLViz.colors.green;
+          tr.ctx.fillStyle = clr;
+          tr.ctx.globalAlpha = 0.15;
+          tr.ctx.beginPath();
+          tr.ctx.roundRect(x - nodeW/2, y - nodeH/2, nodeW, nodeH, r);
+          tr.ctx.fill();
+          tr.ctx.globalAlpha = 1;
+          tr.ctx.strokeStyle = clr;
+          tr.ctx.lineWidth = 1.5;
+          tr.ctx.beginPath();
+          tr.ctx.roundRect(x - nodeW/2, y - nodeH/2, nodeW, nodeH, r);
+          tr.ctx.stroke();
+          MLViz.drawLabel(tr.ctx, `Class ${node.cls}`, x, y + 1, clr, 11);
+          MLViz.drawLabel(tr.ctx, `n=${node.count}`, x, y + 14, '#9ca3b8', 9);
+        } else {
+          tr.ctx.fillStyle = '#f0f4ff';
+          tr.ctx.beginPath();
+          tr.ctx.roundRect(x - nodeW/2, y - nodeH/2, nodeW, nodeH, r);
+          tr.ctx.fill();
+          tr.ctx.strokeStyle = '#c5cad8';
+          tr.ctx.lineWidth = 1.5;
+          tr.ctx.beginPath();
+          tr.ctx.roundRect(x - nodeW/2, y - nodeH/2, nodeW, nodeH, r);
+          tr.ctx.stroke();
+
+          const label = `${node.feature === 'x' ? 'x₁' : 'x₂'} ≤ ${node.threshold.toFixed(1)}`;
+          MLViz.drawLabel(tr.ctx, label, x, y + 1, '#1a1d2e', 10);
+          MLViz.drawLabel(tr.ctx, `G=${node.gini}`, x, y + 14, '#9ca3b8', 9);
+
+          const childY = y + levelH;
+          const lx = x - spread;
+          const rx = x + spread;
+
+          // Lines to children
+          tr.ctx.strokeStyle = '#d1d5e0';
+          tr.ctx.lineWidth = 1.5;
+          tr.ctx.beginPath(); tr.ctx.moveTo(x, y + nodeH/2); tr.ctx.lineTo(lx, childY - nodeH/2); tr.ctx.stroke();
+          tr.ctx.beginPath(); tr.ctx.moveTo(x, y + nodeH/2); tr.ctx.lineTo(rx, childY - nodeH/2); tr.ctx.stroke();
+
+          MLViz.drawLabel(tr.ctx, '≤', (x + lx) / 2 - 8, (y + childY) / 2 - 2, '#10b981', 9, 'center');
+          MLViz.drawLabel(tr.ctx, '>', (x + rx) / 2 + 8, (y + childY) / 2 - 2, '#ef4444', 9, 'center');
+
+          drawNode(node.left, lx, childY, spread / 2.2);
+          drawNode(node.right, rx, childY, spread / 2.2);
+        }
+      }
+
+      drawNode(treeRoot, tr.width / 2, 30, tr.width / 4.5);
+    }
+
+    document.getElementById('btn-build-tree').addEventListener('click', () => {
+      const maxDepth = parseInt(document.getElementById('depth-slider').value);
+      dtData = [];
+      const c0 = MLViz.generateCluster(20, 3, 7, 2);
+      const c1 = MLViz.generateCluster(20, 7, 3, 2);
+      c0.forEach(p => dtData.push({ x: Math.max(0.2, Math.min(9.8, p.x)), y: Math.max(0.2, Math.min(9.8, p.y)), cls: 0 }));
+      c1.forEach(p => dtData.push({ x: Math.max(0.2, Math.min(9.8, p.x)), y: Math.max(0.2, Math.min(9.8, p.y)), cls: 1 }));
+
+      treeRoot = bestSplit(dtData, 0, maxDepth);
+      drawScatter();
+      drawTreeDiagram();
+    });
+
+    document.getElementById('depth-slider').addEventListener('input', (e) => {
+      document.getElementById('depth-value').textContent = e.target.value;
+    });
+
+    drawScatter();
+    drawTreeDiagram();
+  </script>
+</body>
+</html>

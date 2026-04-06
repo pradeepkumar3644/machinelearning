@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Learn Naive Bayes visually. See Bayes theorem, probability distributions, and classification in action.">
+  <title>Naive Bayes — ML Visualizer</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="algo-page">
+
+  <nav class="navbar">
+    <a href="../index.html" class="navbar-brand">
+      <div class="logo-icon"><i class="fas fa-brain"></i></div>
+      ML Visualizer
+    </a>
+    <ul class="navbar-links"><li><a href="../index.html">← All Algorithms</a></li></ul>
+  </nav>
+
+  <section class="algo-hero" style="background: linear-gradient(135deg, #eef0ff 0%, #e8ecff 50%, #f8f9fc 100%);">
+    <a href="../index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
+    <div class="algo-badge" style="background:rgba(99,102,241,0.1); color:var(--accent-indigo);">
+      <i class="fas fa-percentage"></i> Classification · Probabilistic
+    </div>
+    <h1>Naive Bayes</h1>
+    <p>See Bayes' theorem in action — watch how prior probabilities update into posterior predictions.</p>
+  </section>
+
+  <div class="algo-content">
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(99,102,241,0.1); color:var(--accent-indigo);"><i class="fas fa-lightbulb"></i></span> What is Naive Bayes?</h2>
+      <p>Naive Bayes is a probabilistic classifier based on <strong>Bayes' theorem</strong>. It's called "naive" because it assumes all features are <strong>independent</strong> of each other given the class label. Despite this simplification, it works remarkably well in practice.</p>
+      <div class="formula-box">P(Class | Features) = P(Features | Class) × P(Class) / P(Features)</div>
+      <p style="margin-top:0.8rem;"><strong>Posterior</strong> = (<strong>Likelihood</strong> × <strong>Prior</strong>) / <strong>Evidence</strong></p>
+    </div>
+
+    <!-- Bayes' Theorem Visual -->
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(99,102,241,0.1); color:var(--accent-indigo);"><i class="fas fa-chart-bar"></i></span> Bayes' Theorem Breakdown</h2>
+      <p>Drag the sliders to change prior probabilities and likelihoods, and see how the posterior updates.</p>
+
+      <div class="viz-container">
+        <div class="viz-canvas-wrapper">
+          <canvas id="bayes-canvas"></canvas>
+        </div>
+        <div class="viz-controls" style="flex-direction:column; gap:12px;">
+          <div class="slider-group">
+            <label style="min-width:140px;">P(Spam) Prior:</label>
+            <input type="range" id="prior-slider" min="5" max="95" value="40">
+            <span class="slider-value" id="prior-value">0.40</span>
+          </div>
+          <div class="slider-group">
+            <label style="min-width:140px;">P(word | Spam):</label>
+            <input type="range" id="likelihood-spam-slider" min="5" max="95" value="80">
+            <span class="slider-value" id="likelihood-spam-value">0.80</span>
+          </div>
+          <div class="slider-group">
+            <label style="min-width:140px;">P(word | Not Spam):</label>
+            <input type="range" id="likelihood-notspam-slider" min="5" max="95" value="20">
+            <span class="slider-value" id="likelihood-notspam-value">0.20</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-value" id="nb-posterior" style="color:var(--accent-red);">—</div>
+          <div class="info-label">P(Spam | word) — Posterior</div>
+        </div>
+        <div class="info-card">
+          <div class="info-value" id="nb-evidence">—</div>
+          <div class="info-label">P(word) — Evidence</div>
+        </div>
+        <div class="info-card">
+          <div class="info-value" id="nb-decision" style="font-size:1.1rem;">—</div>
+          <div class="info-label">Decision</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gaussian Distributions -->
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(236,72,153,0.1); color:var(--accent-pink);"><i class="fas fa-play-circle"></i></span> Gaussian Naive Bayes — Distribution View</h2>
+      <p>Click on the distribution chart to classify a new feature value. See which class has higher probability density at that point.</p>
+
+      <div class="viz-container">
+        <div class="viz-canvas-wrapper">
+          <canvas id="gauss-canvas"></canvas>
+        </div>
+        <div class="viz-controls">
+          <button class="viz-btn primary" id="btn-nb-reset"><i class="fas fa-redo"></i> Reset Click</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(16,185,129,0.1); color:var(--accent-green);"><i class="fas fa-cogs"></i></span> How It Works</h2>
+      <ol class="steps-list">
+        <li>During training, calculate <strong>prior probabilities</strong> P(class) for each class from the data.</li>
+        <li>For each feature, compute the <strong>likelihood</strong> P(feature | class) — for Gaussian NB, this means estimating mean and variance per class.</li>
+        <li>For a new data point, compute the <strong>posterior probability</strong> for each class using Bayes' theorem.</li>
+        <li>Classify the point as the class with the <strong>highest posterior probability</strong>.</li>
+      </ol>
+    </div>
+
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(245,158,11,0.1); color:var(--accent-orange);"><i class="fas fa-lightbulb"></i></span> Real-World Use Cases</h2>
+      <ul>
+        <li>Email spam filtering (the classic use case)</li>
+        <li>Sentiment analysis of text</li>
+        <li>Document categorization</li>
+        <li>Medical diagnosis from symptoms</li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="../js/shared.js"></script>
+  <script>
+    // ===== BAYES THEOREM VISUAL =====
+    const bc = MLViz.initCanvas('bayes-canvas', 700, 300);
+    const bCtx = bc.ctx, bW = bc.width, bH = bc.height;
+
+    function gaussian(x, mean, std) {
+      return (1 / (std * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * ((x - mean) / std) ** 2);
+    }
+
+    function drawBayes() {
+      MLViz.clear(bCtx, bW, bH);
+
+      const prior = parseInt(document.getElementById('prior-slider').value) / 100;
+      const lSpam = parseInt(document.getElementById('likelihood-spam-slider').value) / 100;
+      const lNotSpam = parseInt(document.getElementById('likelihood-notspam-slider').value) / 100;
+
+      const evidence = lSpam * prior + lNotSpam * (1 - prior);
+      const posterior = (lSpam * prior) / evidence;
+
+      document.getElementById('prior-value').textContent = prior.toFixed(2);
+      document.getElementById('likelihood-spam-value').textContent = lSpam.toFixed(2);
+      document.getElementById('likelihood-notspam-value').textContent = lNotSpam.toFixed(2);
+      document.getElementById('nb-posterior').textContent = posterior.toFixed(4);
+      document.getElementById('nb-evidence').textContent = evidence.toFixed(4);
+      document.getElementById('nb-decision').textContent = posterior >= 0.5 ? '🚫 Spam' : '✅ Not Spam';
+      document.getElementById('nb-decision').style.color = posterior >= 0.5 ? 'var(--accent-red)' : 'var(--accent-green)';
+
+      // Visual bars
+      const barY = 40;
+      const barH = 40;
+      const barW = bW - 120;
+      const startX = 60;
+
+      // Labels
+      const items = [
+        { label: 'P(Spam)', value: prior, color: '#ef4444' },
+        { label: 'P(word|Spam)', value: lSpam, color: '#f59e0b' },
+        { label: 'P(word|¬Spam)', value: lNotSpam, color: '#6366f1' },
+        { label: 'POSTERIOR', value: posterior, color: posterior >= 0.5 ? '#ef4444' : '#10b981' },
+      ];
+
+      items.forEach((item, i) => {
+        const y = 30 + i * 62;
+
+        // Background bar
+        bCtx.fillStyle = '#f0f2f8';
+        bCtx.beginPath();
+        bCtx.roundRect(startX, y, barW, barH, 8);
+        bCtx.fill();
+
+        // Value bar
+        bCtx.fillStyle = item.color;
+        bCtx.globalAlpha = i === 3 ? 0.9 : 0.7;
+        const w = Math.max(4, item.value * barW);
+        bCtx.beginPath();
+        bCtx.roundRect(startX, y, w, barH, 8);
+        bCtx.fill();
+        bCtx.globalAlpha = 1;
+
+        // Label
+        MLViz.drawLabel(bCtx, item.label, startX - 5, y + barH / 2 + 4, '#5a6078', 10, 'right');
+
+        // Value text
+        MLViz.drawLabel(bCtx, (item.value * 100).toFixed(1) + '%', startX + w + 8, y + barH / 2 + 4, item.color, 12, 'left');
+      });
+    }
+
+    ['prior-slider', 'likelihood-spam-slider', 'likelihood-notspam-slider'].forEach(id => {
+      document.getElementById(id).addEventListener('input', drawBayes);
+    });
+    drawBayes();
+
+    // ===== GAUSSIAN DISTRIBUTIONS =====
+    const gc = MLViz.initCanvas('gauss-canvas', 700, 350);
+    const gCtx = gc.ctx, gW = gc.width, gH = gc.height;
+    const gP = 50;
+    let clickX = null;
+
+    const classA = { mean: 3, std: 1, color: '#4f6ef7', label: 'Class A' };
+    const classB = { mean: 7, std: 1.2, color: '#ec4899', label: 'Class B' };
+
+    function drawGaussian() {
+      MLViz.clear(gCtx, gW, gH);
+      MLViz.drawGrid(gCtx, gW, gH, gP);
+      MLViz.drawAxes(gCtx, gW, gH, gP, 'Feature Value', 'Probability Density');
+
+      const xRange = [0, 10];
+      const yRange = [0, 0.45];
+
+      // Draw distributions
+      [classA, classB].forEach(cls => {
+        gCtx.beginPath();
+        gCtx.moveTo(MLViz.mapX(xRange[0], xRange[0], xRange[1], gW, gP), MLViz.mapY(0, yRange[0], yRange[1], gH, gP));
+        for (let x = xRange[0]; x <= xRange[1]; x += 0.05) {
+          const y = gaussian(x, cls.mean, cls.std);
+          const px = MLViz.mapX(x, xRange[0], xRange[1], gW, gP);
+          const py = MLViz.mapY(y, yRange[0], yRange[1], gH, gP);
+          gCtx.lineTo(px, py);
+        }
+        gCtx.lineTo(MLViz.mapX(xRange[1], xRange[0], xRange[1], gW, gP), MLViz.mapY(0, yRange[0], yRange[1], gH, gP));
+        gCtx.closePath();
+
+        gCtx.fillStyle = cls.color;
+        gCtx.globalAlpha = 0.12;
+        gCtx.fill();
+        gCtx.globalAlpha = 1;
+
+        gCtx.strokeStyle = cls.color;
+        gCtx.lineWidth = 2.5;
+        gCtx.beginPath();
+        for (let x = xRange[0]; x <= xRange[1]; x += 0.05) {
+          const y = gaussian(x, cls.mean, cls.std);
+          const px = MLViz.mapX(x, xRange[0], xRange[1], gW, gP);
+          const py = MLViz.mapY(y, yRange[0], yRange[1], gH, gP);
+          if (x === xRange[0]) gCtx.moveTo(px, py);
+          else gCtx.lineTo(px, py);
+        }
+        gCtx.stroke();
+
+        // Label at peak
+        const peakY = gaussian(cls.mean, cls.mean, cls.std);
+        const lpx = MLViz.mapX(cls.mean, xRange[0], xRange[1], gW, gP);
+        const lpy = MLViz.mapY(peakY, yRange[0], yRange[1], gH, gP);
+        MLViz.drawLabel(gCtx, cls.label, lpx, lpy - 12, cls.color, 12);
+      });
+
+      // Click indicator
+      if (clickX !== null) {
+        const px = MLViz.mapX(clickX, xRange[0], xRange[1], gW, gP);
+        MLViz.drawDashedLine(gCtx, px, gP, px, gH - gP, '#1a1d2e', 1.5);
+
+        const pA = gaussian(clickX, classA.mean, classA.std);
+        const pB = gaussian(clickX, classB.mean, classB.std);
+        const pyA = MLViz.mapY(pA, yRange[0], yRange[1], gH, gP);
+        const pyB = MLViz.mapY(pB, yRange[0], yRange[1], gH, gP);
+
+        MLViz.drawPoint(gCtx, px, pyA, 6, classA.color);
+        MLViz.drawPoint(gCtx, px, pyB, 6, classB.color);
+
+        const winner = pA > pB ? classA : classB;
+        MLViz.drawLabel(gCtx, `x=${clickX.toFixed(1)}`, px, gH - gP + 18, '#1a1d2e', 11);
+        MLViz.drawLabel(gCtx, `P(A)=${pA.toFixed(3)}`, px + 15, pyA - 8, classA.color, 10, 'left');
+        MLViz.drawLabel(gCtx, `P(B)=${pB.toFixed(3)}`, px + 15, pyB - 8, classB.color, 10, 'left');
+
+        // Decision box
+        gCtx.fillStyle = 'rgba(255,255,255,0.95)';
+        gCtx.beginPath();
+        gCtx.roundRect(gW - gP - 140, gP + 8, 135, 30, 8);
+        gCtx.fill();
+        gCtx.strokeStyle = winner.color;
+        gCtx.lineWidth = 1.5;
+        gCtx.beginPath();
+        gCtx.roundRect(gW - gP - 140, gP + 8, 135, 30, 8);
+        gCtx.stroke();
+        MLViz.drawLabel(gCtx, `→ ${winner.label}`, gW - gP - 72, gP + 27, winner.color, 12);
+      }
+    }
+
+    gc.canvas.addEventListener('click', (e) => {
+      const rect = gc.canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      if (mx >= gP && mx <= gW - gP) {
+        clickX = MLViz.unmapX(mx, 0, 10, gW, gP);
+        drawGaussian();
+      }
+    });
+
+    document.getElementById('btn-nb-reset').addEventListener('click', () => {
+      clickX = null;
+      drawGaussian();
+    });
+
+    drawGaussian();
+  </script>
+</body>
+</html>

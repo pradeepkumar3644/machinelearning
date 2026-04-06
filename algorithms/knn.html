@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Learn K-Nearest Neighbors visually. Click to classify new points and watch KNN find neighbors.">
+  <title>K-Nearest Neighbors — ML Visualizer</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="algo-page">
+
+  <nav class="navbar">
+    <a href="../index.html" class="navbar-brand">
+      <div class="logo-icon"><i class="fas fa-brain"></i></div>
+      ML Visualizer
+    </a>
+    <ul class="navbar-links"><li><a href="../index.html">← All Algorithms</a></li></ul>
+  </nav>
+
+  <section class="algo-hero" style="background: linear-gradient(135deg, #fef9ec 0%, #fefce8 50%, #f8f9fc 100%);">
+    <a href="../index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
+    <div class="algo-badge" style="background:rgba(245,158,11,0.1); color:var(--accent-orange);">
+      <i class="fas fa-bullseye"></i> Classification · Instance-Based
+    </div>
+    <h1>K-Nearest Neighbors</h1>
+    <p>Click anywhere to classify a new point based on the majority vote of its K nearest neighbors.</p>
+  </section>
+
+  <div class="algo-content">
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(245,158,11,0.1); color:var(--accent-orange);"><i class="fas fa-lightbulb"></i></span> What is KNN?</h2>
+      <p>K-Nearest Neighbors is one of the simplest classification algorithms. It doesn't actually "learn" a model — instead, it stores all training data and classifies new points by finding the <strong>K closest training samples</strong> and taking a <strong>majority vote</strong> of their labels.</p>
+      <div class="formula-box">Prediction = mode(labels of K nearest neighbors)</div>
+    </div>
+
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(245,158,11,0.1); color:var(--accent-orange);"><i class="fas fa-play-circle"></i></span> Interactive Visualization</h2>
+      <p>First load sample data, then <strong>click anywhere on the canvas</strong> to classify a new point. Adjust K to see how it affects the prediction.</p>
+
+      <div class="viz-container">
+        <div class="viz-canvas-wrapper">
+          <canvas id="knn-canvas"></canvas>
+        </div>
+        <div class="viz-controls">
+          <button class="viz-btn primary" id="btn-knn-sample"><i class="fas fa-magic"></i> Load Sample Data</button>
+          <button class="viz-btn danger" id="btn-knn-clear"><i class="fas fa-trash"></i> Clear Query</button>
+          <div class="slider-group" style="margin-left:auto;">
+            <label>K Value:</label>
+            <input type="range" id="k-slider" min="1" max="15" value="5">
+            <span class="slider-value" id="k-value">5</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-value" id="knn-prediction">—</div>
+          <div class="info-label">Predicted Class</div>
+        </div>
+        <div class="info-card">
+          <div class="info-value" id="knn-k-used">—</div>
+          <div class="info-label">K Neighbors Used</div>
+        </div>
+        <div class="info-card">
+          <div class="info-value" id="knn-votes">—</div>
+          <div class="info-label">Vote Distribution</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(16,185,129,0.1); color:var(--accent-green);"><i class="fas fa-cogs"></i></span> How It Works</h2>
+      <ol class="steps-list">
+        <li>Store all training data (no actual training phase — it's a <strong>lazy learner</strong>).</li>
+        <li>When a new point arrives, calculate the <strong>Euclidean distance</strong> to every training point.</li>
+        <li>Select the <strong>K closest</strong> training points.</li>
+        <li>Count the labels among those K neighbors.</li>
+        <li>Assign the <strong>majority label</strong> as the prediction for the new point.</li>
+      </ol>
+    </div>
+
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(139,92,246,0.1); color:var(--accent-purple);"><i class="fas fa-key"></i></span> Key Concepts</h2>
+      <ul>
+        <li><strong>Choosing K:</strong> Small K → complex boundary, prone to noise. Large K → smoother boundary, may miss details. Odd K avoids ties.</li>
+        <li><strong>Distance Metric:</strong> Euclidean distance is most common, but Manhattan and Minkowski distances also work.</li>
+        <li><strong>Curse of Dimensionality:</strong> KNN struggles with very high-dimensional data as distances become less meaningful.</li>
+        <li><strong>No Training Phase:</strong> All computation happens at prediction time, making it slow for large datasets.</li>
+      </ul>
+    </div>
+
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(236,72,153,0.1); color:var(--accent-pink);"><i class="fas fa-lightbulb"></i></span> Real-World Use Cases</h2>
+      <ul>
+        <li>Recommendation systems (similar users/items)</li>
+        <li>Image recognition and handwritten digit classification</li>
+        <li>Anomaly detection in network security</li>
+        <li>Gene expression classification in bioinformatics</li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="../js/shared.js"></script>
+  <script>
+    const P = 50;
+    const kc = MLViz.initCanvas('knn-canvas', 700, 450);
+    const ctx = kc.ctx, W = kc.width, H = kc.height;
+    const xMin = 0, xMax = 10, yMin = 0, yMax = 10;
+
+    let trainData = [];
+    let queryPoint = null;
+    let neighbors = [];
+
+    function getK() {
+      return parseInt(document.getElementById('k-slider').value);
+    }
+
+    function drawKNN() {
+      MLViz.clear(ctx, W, H);
+      MLViz.drawGrid(ctx, W, H, P);
+      MLViz.drawAxes(ctx, W, H, P, 'Feature x₁', 'Feature x₂');
+
+      // Draw neighbor connections
+      if (queryPoint && neighbors.length > 0) {
+        const qpx = MLViz.mapX(queryPoint.x, xMin, xMax, W, P);
+        const qpy = MLViz.mapY(queryPoint.y, yMin, yMax, H, P);
+
+        // Radius circle
+        const farthest = neighbors[neighbors.length - 1];
+        const fDist = MLViz.distance(queryPoint, farthest);
+        const radiusPx = (fDist / (xMax - xMin)) * (W - 2 * P);
+        ctx.beginPath();
+        ctx.arc(qpx, qpy, radiusPx, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(245,158,11,0.3)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(245,158,11,0.04)';
+        ctx.fill();
+
+        // Lines to neighbors
+        neighbors.forEach(n => {
+          const npx = MLViz.mapX(n.x, xMin, xMax, W, P);
+          const npy = MLViz.mapY(n.y, yMin, yMax, H, P);
+          ctx.strokeStyle = 'rgba(245,158,11,0.35)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(qpx, qpy);
+          ctx.lineTo(npx, npy);
+          ctx.stroke();
+        });
+      }
+
+      // Training points
+      trainData.forEach(p => {
+        const px = MLViz.mapX(p.x, xMin, xMax, W, P);
+        const py = MLViz.mapY(p.y, yMin, yMax, H, P);
+        const color = p.cls === 0 ? MLViz.colors.blue : p.cls === 1 ? MLViz.colors.pink : MLViz.colors.green;
+        const isNeighbor = neighbors.includes(p);
+        MLViz.drawPoint(ctx, px, py, isNeighbor ? 8 : 6, color);
+        if (isNeighbor) {
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(px, py, 11, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      });
+
+      // Query point
+      if (queryPoint) {
+        const qpx = MLViz.mapX(queryPoint.x, xMin, xMax, W, P);
+        const qpy = MLViz.mapY(queryPoint.y, yMin, yMax, H, P);
+
+        // Star marker
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = (i * 4 * Math.PI / 5) - Math.PI / 2;
+          const r = i === 0 ? 10 : 10;
+          const x = qpx + Math.cos(a) * r;
+          const y = qpy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          const a2 = a + 2 * Math.PI / 5;
+          ctx.lineTo(qpx + Math.cos(a + Math.PI / 5) * 5, qpy + Math.sin(a + Math.PI / 5) * 5);
+          ctx.lineTo(qpx + Math.cos(a2) * r, qpy + Math.sin(a2) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // Predicted color ring
+        if (queryPoint.predicted !== undefined) {
+          const predColor = queryPoint.predicted === 0 ? MLViz.colors.blue : MLViz.colors.pink;
+          ctx.strokeStyle = predColor;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(qpx, qpy, 14, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    function classify() {
+      if (!queryPoint || trainData.length === 0) return;
+      const k = getK();
+
+      const distances = trainData.map(p => ({
+        ...p,
+        dist: MLViz.distance(queryPoint, p)
+      })).sort((a, b) => a.dist - b.dist);
+
+      neighbors = distances.slice(0, k);
+
+      const votes = {};
+      neighbors.forEach(n => votes[n.cls] = (votes[n.cls] || 0) + 1);
+
+      let predicted = 0, maxVotes = 0;
+      for (let cls in votes) {
+        if (votes[cls] > maxVotes) { maxVotes = votes[cls]; predicted = parseInt(cls); }
+      }
+      queryPoint.predicted = predicted;
+
+      document.getElementById('knn-prediction').textContent = `Class ${predicted}`;
+      document.getElementById('knn-prediction').style.color = predicted === 0 ? 'var(--accent-blue)' : 'var(--accent-pink)';
+      document.getElementById('knn-k-used').textContent = k;
+      const voteStr = Object.entries(votes).map(([c, v]) => `C${c}:${v}`).join(' / ');
+      document.getElementById('knn-votes').textContent = voteStr;
+
+      drawKNN();
+    }
+
+    kc.canvas.addEventListener('click', (e) => {
+      const rect = kc.canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      if (mx >= P && mx <= W - P && my >= P && my <= H - P) {
+        const x = MLViz.unmapX(mx, xMin, xMax, W, P);
+        const y = MLViz.unmapY(my, yMin, yMax, H, P);
+        queryPoint = { x, y };
+        neighbors = [];
+        classify();
+      }
+    });
+
+    document.getElementById('k-slider').addEventListener('input', (e) => {
+      document.getElementById('k-value').textContent = e.target.value;
+      if (queryPoint) classify();
+    });
+
+    document.getElementById('btn-knn-sample').addEventListener('click', () => {
+      trainData = [];
+      queryPoint = null;
+      neighbors = [];
+      const c0 = MLViz.generateCluster(18, 3, 7, 2);
+      const c1 = MLViz.generateCluster(18, 7, 3, 2);
+      c0.forEach(p => trainData.push({ x: Math.max(0.3, Math.min(9.7, p.x)), y: Math.max(0.3, Math.min(9.7, p.y)), cls: 0 }));
+      c1.forEach(p => trainData.push({ x: Math.max(0.3, Math.min(9.7, p.x)), y: Math.max(0.3, Math.min(9.7, p.y)), cls: 1 }));
+      document.getElementById('knn-prediction').textContent = '—';
+      document.getElementById('knn-k-used').textContent = '—';
+      document.getElementById('knn-votes').textContent = '—';
+      drawKNN();
+    });
+
+    document.getElementById('btn-knn-clear').addEventListener('click', () => {
+      queryPoint = null;
+      neighbors = [];
+      document.getElementById('knn-prediction').textContent = '—';
+      document.getElementById('knn-k-used').textContent = '—';
+      document.getElementById('knn-votes').textContent = '—';
+      drawKNN();
+    });
+
+    drawKNN();
+  </script>
+</body>
+</html>

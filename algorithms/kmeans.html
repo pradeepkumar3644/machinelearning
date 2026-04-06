@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Learn K-Means Clustering visually with step-by-step centroid animations.">
+  <title>K-Means Clustering — ML Visualizer</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="algo-page">
+
+  <nav class="navbar">
+    <a href="../index.html" class="navbar-brand">
+      <div class="logo-icon"><i class="fas fa-brain"></i></div>
+      ML Visualizer
+    </a>
+    <ul class="navbar-links"><li><a href="../index.html">← All Algorithms</a></li></ul>
+  </nav>
+
+  <section class="algo-hero" style="background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 50%, #f8f9fc 100%);">
+    <a href="../index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
+    <div class="algo-badge" style="background:rgba(20,184,166,0.1); color:var(--accent-teal);">
+      <i class="fas fa-circle-nodes"></i> Clustering · Unsupervised
+    </div>
+    <h1>K-Means Clustering</h1>
+    <p>Watch centroids move and clusters form step-by-step as the algorithm converges.</p>
+  </section>
+
+  <div class="algo-content">
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(20,184,166,0.1); color:var(--accent-teal);"><i class="fas fa-lightbulb"></i></span> What is K-Means?</h2>
+      <p>K-Means is an <strong>unsupervised learning</strong> algorithm that partitions data into <strong>K clusters</strong>. It iteratively assigns each data point to the nearest centroid, then recalculates centroids as the mean of all assigned points, until the assignments stabilize.</p>
+      <div class="formula-box">Minimize: Σ Σ ‖xᵢ − μₖ‖²  (sum of squared distances to cluster centers)</div>
+    </div>
+
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(20,184,166,0.1); color:var(--accent-teal);"><i class="fas fa-play-circle"></i></span> Interactive Visualization</h2>
+      <p>Generate data and step through the algorithm iteration by iteration, or run it all at once. Watch centroids move and points re-assign.</p>
+
+      <div class="viz-container">
+        <div class="viz-canvas-wrapper">
+          <canvas id="km-canvas"></canvas>
+        </div>
+        <div class="viz-controls">
+          <button class="viz-btn" id="btn-km-data"><i class="fas fa-magic"></i> Generate Data</button>
+          <button class="viz-btn primary" id="btn-km-step"><i class="fas fa-step-forward"></i> Step</button>
+          <button class="viz-btn" id="btn-km-run" style="background:var(--accent-teal); color:#fff; border-color:var(--accent-teal);"><i class="fas fa-forward"></i> Run All</button>
+          <button class="viz-btn danger" id="btn-km-reset"><i class="fas fa-redo"></i> Reset</button>
+          <div class="slider-group" style="margin-left:auto;">
+            <label>K Clusters:</label>
+            <input type="range" id="km-k-slider" min="2" max="6" value="3">
+            <span class="slider-value" id="km-k-value">3</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-value" id="km-iter">0</div>
+          <div class="info-label">Iteration</div>
+        </div>
+        <div class="info-card">
+          <div class="info-value" id="km-converged">No</div>
+          <div class="info-label">Converged</div>
+        </div>
+        <div class="info-card">
+          <div class="info-value" id="km-inertia">—</div>
+          <div class="info-label">Inertia (SSE)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(139,92,246,0.1); color:var(--accent-purple);"><i class="fas fa-cogs"></i></span> How It Works</h2>
+      <ol class="steps-list">
+        <li><strong>Initialize</strong>: randomly place K centroids in the data space.</li>
+        <li><strong>Assign</strong>: assign each data point to the nearest centroid (by Euclidean distance).</li>
+        <li><strong>Update</strong>: move each centroid to the mean position of all points assigned to it.</li>
+        <li><strong>Repeat</strong>: continue assigning and updating until centroids stop moving (convergence).</li>
+      </ol>
+    </div>
+
+    <div class="content-section animate-in">
+      <h2><span class="section-icon" style="background:rgba(245,158,11,0.1); color:var(--accent-orange);"><i class="fas fa-lightbulb"></i></span> Real-World Use Cases</h2>
+      <ul>
+        <li>Customer segmentation for targeted marketing</li>
+        <li>Image compression (color quantization)</li>
+        <li>Document topic grouping</li>
+        <li>Anomaly detection (points far from any centroid)</li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="../js/shared.js"></script>
+  <script>
+    const PAD = 50;
+    const km = MLViz.initCanvas('km-canvas', 700, 450);
+    const ctx = km.ctx, W = km.width, H = km.height;
+    const xMin = 0, xMax = 10, yMin = 0, yMax = 10;
+
+    const clusterColors = ['#4f6ef7', '#ec4899', '#10b981', '#f59e0b', '#8b5cf6', '#14b8a6'];
+
+    let kmData = [];
+    let centroids = [];
+    let assignments = [];
+    let kmIter = 0;
+    let converged = false;
+
+    function getK() { return parseInt(document.getElementById('km-k-slider').value); }
+
+    function drawKM() {
+      MLViz.clear(ctx, W, H);
+      MLViz.drawGrid(ctx, W, H, PAD);
+      MLViz.drawAxes(ctx, W, H, PAD, 'Feature x₁', 'Feature x₂');
+
+      // Draw cluster regions using Voronoi shading
+      if (centroids.length > 0 && assignments.length > 0) {
+        for (let py = PAD; py < H - PAD; py += 4) {
+          for (let px = PAD; px < W - PAD; px += 4) {
+            const dx = MLViz.unmapX(px, xMin, xMax, W, PAD);
+            const dy = MLViz.unmapY(py, yMin, yMax, H, PAD);
+            let minD = Infinity, minC = 0;
+            centroids.forEach((c, i) => {
+              const d = (dx - c.x) ** 2 + (dy - c.y) ** 2;
+              if (d < minD) { minD = d; minC = i; }
+            });
+            ctx.fillStyle = clusterColors[minC];
+            ctx.globalAlpha = 0.05;
+            ctx.fillRect(px - 2, py - 2, 4, 4);
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // Re-draw grid
+      MLViz.drawGrid(ctx, W, H, PAD);
+      MLViz.drawAxes(ctx, W, H, PAD, 'Feature x₁', 'Feature x₂');
+
+      // Points
+      kmData.forEach((p, i) => {
+        const px = MLViz.mapX(p.x, xMin, xMax, W, PAD);
+        const py = MLViz.mapY(p.y, yMin, yMax, H, PAD);
+        const color = assignments.length > 0 ? clusterColors[assignments[i]] : '#c5cad8';
+        MLViz.drawPoint(ctx, px, py, 5, color, true);
+      });
+
+      // Centroids
+      centroids.forEach((c, i) => {
+        const px = MLViz.mapX(c.x, xMin, xMax, W, PAD);
+        const py = MLViz.mapY(c.y, yMin, yMax, H, PAD);
+
+        // Diamond shape
+        ctx.fillStyle = clusterColors[i];
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(px, py - 10);
+        ctx.lineTo(px + 8, py);
+        ctx.lineTo(px, py + 10);
+        ctx.lineTo(px - 8, py);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Pulse effect
+        ctx.strokeStyle = clusterColors[i];
+        ctx.lineWidth = 1.5;
+        ctx.globalAlpha = 0.3;
+        ctx.beginPath();
+        ctx.arc(px, py, 16, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      });
+    }
+
+    function assign() {
+      assignments = kmData.map(p => {
+        let minD = Infinity, minC = 0;
+        centroids.forEach((c, i) => {
+          const d = MLViz.distance(p, c);
+          if (d < minD) { minD = d; minC = i; }
+        });
+        return minC;
+      });
+    }
+
+    function updateCentroids() {
+      const k = centroids.length;
+      const newCentroids = Array.from({ length: k }, () => ({ x: 0, y: 0, count: 0 }));
+      kmData.forEach((p, i) => {
+        const c = assignments[i];
+        newCentroids[c].x += p.x;
+        newCentroids[c].y += p.y;
+        newCentroids[c].count++;
+      });
+
+      converged = true;
+      newCentroids.forEach((nc, i) => {
+        if (nc.count > 0) {
+          const newX = nc.x / nc.count;
+          const newY = nc.y / nc.count;
+          if (Math.abs(newX - centroids[i].x) > 0.001 || Math.abs(newY - centroids[i].y) > 0.001) {
+            converged = false;
+          }
+          centroids[i] = { x: newX, y: newY };
+        }
+      });
+    }
+
+    function computeInertia() {
+      return kmData.reduce((sum, p, i) => {
+        const c = centroids[assignments[i]];
+        return sum + MLViz.distance(p, c) ** 2;
+      }, 0);
+    }
+
+    function updateStats() {
+      document.getElementById('km-iter').textContent = kmIter;
+      document.getElementById('km-converged').textContent = converged ? 'Yes ✓' : 'No';
+      document.getElementById('km-converged').style.color = converged ? 'var(--accent-green)' : 'var(--accent-orange)';
+      document.getElementById('km-inertia').textContent = assignments.length > 0 ? computeInertia().toFixed(2) : '—';
+    }
+
+    // Generate data
+    document.getElementById('btn-km-data').addEventListener('click', () => {
+      const k = getK();
+      kmData = [];
+      centroids = [];
+      assignments = [];
+      kmIter = 0;
+      converged = false;
+
+      const centers = [
+        { x: 2.5, y: 7.5 }, { x: 7.5, y: 7.5 }, { x: 5, y: 2 },
+        { x: 2, y: 2 }, { x: 8, y: 3 }, { x: 5, y: 8 }
+      ];
+      for (let i = 0; i < k; i++) {
+        const cluster = MLViz.generateCluster(20, centers[i].x, centers[i].y, 1.3);
+        cluster.forEach(p => {
+          kmData.push({ x: Math.max(0.3, Math.min(9.7, p.x)), y: Math.max(0.3, Math.min(9.7, p.y)) });
+        });
+      }
+
+      // Random initial centroids
+      for (let i = 0; i < k; i++) {
+        centroids.push({ x: 1 + Math.random() * 8, y: 1 + Math.random() * 8 });
+      }
+
+      assign();
+      updateStats();
+      drawKM();
+    });
+
+    // Step
+    document.getElementById('btn-km-step').addEventListener('click', () => {
+      if (kmData.length === 0 || converged) return;
+      assign();
+      updateCentroids();
+      kmIter++;
+      updateStats();
+      drawKM();
+    });
+
+    // Run all
+    document.getElementById('btn-km-run').addEventListener('click', () => {
+      if (kmData.length === 0) return;
+
+      function animStep() {
+        if (converged || kmIter > 50) {
+          updateStats();
+          drawKM();
+          return;
+        }
+        assign();
+        updateCentroids();
+        kmIter++;
+        updateStats();
+        drawKM();
+        setTimeout(animStep, 400);
+      }
+      animStep();
+    });
+
+    // Reset
+    document.getElementById('btn-km-reset').addEventListener('click', () => {
+      kmData = [];
+      centroids = [];
+      assignments = [];
+      kmIter = 0;
+      converged = false;
+      updateStats();
+      drawKM();
+    });
+
+    document.getElementById('km-k-slider').addEventListener('input', (e) => {
+      document.getElementById('km-k-value').textContent = e.target.value;
+    });
+
+    drawKM();
+  </script>
+</body>
+</html>
